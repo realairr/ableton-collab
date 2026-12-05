@@ -17,3 +17,7 @@ testdata/
 
 # cache Pythona (skrypt Live'a)
 __pycache__/
+
+# lokalne skill'e OpenBot / Cursor (nie do repo)
+.agents/
+.claude/

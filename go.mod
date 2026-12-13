@@ -1,4 +1,4 @@
-module github.com/c-airr/ableton-collab
+module github.com/realairr/ableton-collab
 
 go 1.26.2
 

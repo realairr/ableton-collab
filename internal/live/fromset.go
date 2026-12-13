@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/c-airr/ableton-collab/als"
+	"github.com/realairr/ableton-collab/als"
 )
 
 // --- stan z pliku seta -------------------------------------------------------------------

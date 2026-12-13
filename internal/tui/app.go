@@ -12,9 +12,9 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/c-airr/ableton-collab/internal/live"
-	"github.com/c-airr/ableton-collab/store"
-	"github.com/c-airr/ableton-collab/transport/syncthing"
+	"github.com/realairr/ableton-collab/internal/live"
+	"github.com/realairr/ableton-collab/store"
+	"github.com/realairr/ableton-collab/transport/syncthing"
 
 	tea "github.com/charmbracelet/bubbletea"
 )

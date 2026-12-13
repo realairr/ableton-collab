@@ -24,13 +24,13 @@ The merge works on the project's **structure** (tracks, clips, notes, devices), 
 **Windows** (PowerShell):
 
 ```powershell
-irm https://raw.githubusercontent.com/c-airr/ableton-collab/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/realairr/ableton-collab/main/install.ps1 | iex
 ```
 
 **Linux / macOS**:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/c-airr/ableton-collab/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/realairr/ableton-collab/main/install.sh | sh
 ```
 
 Then open a new terminal and type `abcollab`. No admin rights needed. On first run it downloads Syncthing (checked by sha256).

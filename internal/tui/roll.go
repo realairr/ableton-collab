@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/c-airr/ableton-collab/als"
-	"github.com/c-airr/ableton-collab/internal/live"
+	"github.com/realairr/ableton-collab/als"
+	"github.com/realairr/ableton-collab/internal/live"
 
 	"github.com/charmbracelet/lipgloss"
 )

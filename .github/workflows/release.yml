@@ -49,12 +49,12 @@ jobs:
 
           **Windows** (PowerShell):
           ```powershell
-          irm https://raw.githubusercontent.com/c-airr/ableton-collab/main/install.ps1 | iex
+          irm https://raw.githubusercontent.com/realairr/ableton-collab/main/install.ps1 | iex
           ```
 
           **Linux / macOS** (terminal):
           ```sh
-          curl -fsSL https://raw.githubusercontent.com/c-airr/ableton-collab/main/install.sh | sh
+          curl -fsSL https://raw.githubusercontent.com/realairr/ableton-collab/main/install.sh | sh
           ```
 
           Then open a new terminal and type `abcollab`.

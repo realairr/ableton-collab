@@ -1,6 +1,6 @@
 # Instalator abcollab dla Windows (PowerShell):
 #
-#   irm https://raw.githubusercontent.com/c-airr/ableton-collab/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/realairr/ableton-collab/main/install.ps1 | iex
 #
 # Pobiera najnowsze wydanie z GitHub Releases, sprawdza sume sha256, instaluje
 # do %LOCALAPPDATA%\Programs\abcollab i dopisuje go do PATH uzytkownika.
@@ -15,7 +15,7 @@
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'
 
-    $repo = 'c-airr/ableton-collab'
+    $repo = 'realairr/ableton-collab'
     $base = $env:ABCOLLAB_INSTALL_BASE
     if (-not $base) { $base = "https://github.com/$repo/releases/latest/download" }
     $dest = $env:ABCOLLAB_INSTALL_DIR

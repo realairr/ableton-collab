@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/c-airr/ableton-collab/als"
+	"github.com/realairr/ableton-collab/als"
 )
 
 type multi []string

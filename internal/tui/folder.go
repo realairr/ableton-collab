@@ -10,8 +10,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/c-airr/ableton-collab/als"
-	"github.com/c-airr/ableton-collab/store"
+	"github.com/realairr/ableton-collab/als"
+	"github.com/realairr/ableton-collab/store"
 )
 
 // FolderInfo: co jest w folderze, ktory ma byc wspoldzielony w calosci.

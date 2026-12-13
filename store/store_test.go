@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c-airr/ableton-collab/als"
+	"github.com/realairr/ableton-collab/als"
 )
 
 // Dwie osoby = dwa foldery projektu na jednym dysku. "Transport" to

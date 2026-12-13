@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/c-airr/ableton-collab/store"
+	"github.com/realairr/ableton-collab/store"
 
 	"github.com/charmbracelet/lipgloss"
 )

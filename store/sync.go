@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/c-airr/ableton-collab/als"
+	"github.com/realairr/ableton-collab/als"
 )
 
 // LoadDoc wczytuje dokument wersji.

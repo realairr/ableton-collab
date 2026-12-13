@@ -1,7 +1,7 @@
 #!/bin/sh
 # Instalator abcollab dla Linuksa i macOS:
 #
-#   curl -fsSL https://raw.githubusercontent.com/c-airr/ableton-collab/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/realairr/ableton-collab/main/install.sh | sh
 #
 # Pobiera najnowsze wydanie z GitHub Releases, sprawdza sume sha256 i instaluje
 # do ~/.local/bin (dopisuje go do PATH, jesli trzeba). Bez sudo.
@@ -12,7 +12,7 @@
 #   ABCOLLAB_NO_PATH=1     nie ruszaj PATH ani plikow powloki
 set -eu
 
-REPO="c-airr/ableton-collab"
+REPO="realairr/ableton-collab"
 BASE="${ABCOLLAB_INSTALL_BASE:-https://github.com/$REPO/releases/latest/download}"
 DEST="${ABCOLLAB_INSTALL_DIR:-$HOME/.local/bin}"
 

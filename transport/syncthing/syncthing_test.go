@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c-airr/ableton-collab/store"
+	"github.com/realairr/ableton-collab/store"
 )
 
 func TestInviteRoundtrip(t *testing.T) {

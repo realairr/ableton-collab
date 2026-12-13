@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c-airr/ableton-collab/als"
+	"github.com/realairr/ableton-collab/als"
 )
 
 func readSet(t *testing.T, name string) *als.Doc {

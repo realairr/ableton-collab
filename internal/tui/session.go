@@ -37,6 +37,8 @@ type session struct {
 	heads    map[string]string // ostatnio widziana wersja innych - do logu "X edited"
 	reqSeen  map[string]bool
 	ticks    int
+	opened   time.Time         // zdarzenia Syncthinga sprzed otwarcia to historia - bez powiadomien
+	notify   func(text string) // powiadomienie systemowe (nil - brak)
 
 	// praca na zywo
 	live      LiveSync
@@ -62,7 +64,7 @@ type logLine struct {
 }
 
 func newSession(p *store.Project, net Network, now func() time.Time) *session {
-	return &session{p: p, net: net, now: now, tree: newTree(p.Dir), reqSeen: map[string]bool{}}
+	return &session{p: p, net: net, now: now, opened: now(), tree: newTree(p.Dir), reqSeen: map[string]bool{}}
 }
 
 func sessionName(p *store.Project) string { return filepath.Base(p.Dir) }
@@ -73,6 +75,14 @@ func (s *session) logf(lv level, format string, args ...any) {
 		s.log = s.log[len(s.log)-500:]
 	}
 	s.logOff = 0
+}
+
+// alert: wpis do logu i to samo jako powiadomienie systemowe.
+func (s *session) alert(lv level, format string, args ...any) {
+	s.logf(lv, format, args...)
+	if s.notify != nil {
+		s.notify(s.log[len(s.log)-1].text)
+	}
 }
 
 func (s *session) isHost() bool {
@@ -303,7 +313,7 @@ func (s *session) noticeRequests() {
 	for _, r := range s.lobby.Requests {
 		if !s.reqSeen[r.ID] {
 			s.reqSeen[r.ID] = true
-			s.logf(lWarn, "%s (%s) wants to join", r.Name, syncthing.ShortID(r.ID))
+			s.alert(lWarn, "%s (%s) wants to join", r.Name, syncthing.ShortID(r.ID))
 		}
 	}
 }

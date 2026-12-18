@@ -12,6 +12,7 @@ import (
 
 	"github.com/realairr/ableton-collab/als"
 	"github.com/realairr/ableton-collab/internal/live"
+	"github.com/realairr/ableton-collab/internal/notify"
 	"github.com/realairr/ableton-collab/internal/tui"
 	"github.com/realairr/ableton-collab/store"
 	"github.com/realairr/ableton-collab/transport/syncthing"
@@ -345,6 +346,8 @@ func browseFrom() string {
 
 // DefaultSet: szablon nowego seta (File > New w Live).
 func (b *backend) DefaultSet() string { return live.DefaultSet() }
+
+func (b *backend) Notify(title, body string) { go notify.Send(title, body) }
 
 // OpenInLive otwiera set w Live (skojarzenie .als w systemie; na Linuksie
 // launcher Live'a pod Wine z ableton-linux albo xdg-open).

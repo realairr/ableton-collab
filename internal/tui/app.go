@@ -42,6 +42,8 @@ type Backend interface {
 	OpenInLive(path string) error
 	// DefaultSet: szablon nowego seta Live'a ("" - nie znaleziono).
 	DefaultSet() string
+	// Notify: powiadomienie systemowe z dzwiekiem (w tle, bledy pomijane).
+	Notify(title, body string)
 }
 
 // NewSetName: set zakladany w nowym folderze sesji - w Live'ie widac po
@@ -52,6 +54,7 @@ const NewSetName = "collab.als"
 type Settings struct {
 	AutoSync bool `json:"autoSync"` // zapis z Live'a -> wersja, zmiany innych pobierane same
 	AutoSave bool `json:"autoSave"` // abcollab sam wciska Ctrl+S w Live po zmianach
+	Quiet    bool `json:"quiet"`    // bez powiadomien systemowych (zero = wlaczone, tez w starym state.json)
 }
 
 // LiveSync: silnik pracy na zywo jednej sesji (*live.Engine).
@@ -280,6 +283,12 @@ func (a *App) startSession(p *store.Project, net Network) tea.Cmd {
 		a.ses.live.Close()
 	}
 	a.ses = newSession(p, net, a.now)
+	be, title := a.be, "abcollab · "+sessionName(p)
+	a.ses.notify = func(text string) {
+		if !be.Settings().Quiet {
+			be.Notify(title, text)
+		}
+	}
 	a.ses.tree.expandTo(p.Meta.Set)
 	a.ses.tree.sel = p.Meta.Set
 	a.ses.logf(lInfo, "Opened session %s", sessionName(p))

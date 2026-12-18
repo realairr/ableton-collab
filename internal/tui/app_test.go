@@ -89,6 +89,7 @@ type fakeBackend struct {
 	saves    int
 	opened   string
 	template string
+	notes    []string // powiadomienia systemowe
 }
 
 func (b *fakeBackend) Live(p *store.Project) LiveSync { return b.live }
@@ -97,6 +98,7 @@ func (b *fakeBackend) SetSettings(s Settings) error   { b.settings = s; return n
 func (b *fakeBackend) SaveInLive() (bool, error)      { b.saves++; return true, nil }
 func (b *fakeBackend) OpenInLive(path string) error   { b.opened = path; return nil }
 func (b *fakeBackend) DefaultSet() string             { return b.template }
+func (b *fakeBackend) Notify(title, body string)      { b.notes = append(b.notes, body) }
 
 func (b *fakeBackend) DeviceID() string { return idGuest }
 func (b *fakeBackend) Rename(n string) error {
@@ -309,6 +311,9 @@ func TestOpensLastSession(t *testing.T) {
 		"Wants to join", "Kolega", "KS776L4", "Kolega wants to join", "Opened session beat", "Save", "Get changes", "1 of 1 online")
 	if be.last != dir {
 		t.Errorf("last session not remembered: %q", be.last)
+	}
+	if len(be.notes) != 1 || be.notes[0] != "Kolega (KS776L4) wants to join" {
+		t.Errorf("notifications %q", be.notes)
 	}
 	// prosba: zaznacz w PEOPLE i Accept
 	a = press(t, a, "tab") // FILES -> PEOPLE

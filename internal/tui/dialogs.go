@@ -157,7 +157,7 @@ func newSettingsDialog(a *App) *settingsDialog {
 	return d
 }
 
-const settingsFixed = 3 // nick, auto sync, auto-save
+const settingsFixed = 4 // nick, auto sync, auto-save, powiadomienia
 
 func onOff(b bool) string {
 	if b {
@@ -171,6 +171,7 @@ func (d *settingsDialog) opts(a *App) []option {
 		{label: "Nickname: " + a.me.Name, detail: "change how others see you"},
 		{label: "Automatic sync: " + onOff(a.settings.AutoSync), detail: "when Live saves the set, share it right away and get others' changes on their own"},
 		{label: "Auto-save in Live: " + onOff(a.settings.AutoSave), detail: "press Ctrl+S in Live for you a few seconds after you change something (only while Live is in front; on macOS needs Accessibility permission)"},
+		{label: "Notifications: " + onOff(!a.settings.Quiet), detail: "system pop-up with sound when someone wants to join, connects or leaves, and on merges and conflicts"},
 	}
 	for _, s := range d.sessions {
 		label := "Open session " + s.Name
@@ -199,12 +200,15 @@ func (d *settingsDialog) update(a *App, msg tea.Msg) (dialog, tea.Cmd) {
 	switch {
 	case i == 0:
 		return newNameDialog(a.me.Name, false), nil
-	case i == 1 || i == 2:
+	case i >= 1 && i <= 3:
 		s := a.settings
-		if i == 1 {
+		switch i {
+		case 1:
 			s.AutoSync = !s.AutoSync
-		} else {
+		case 2:
 			s.AutoSave = !s.AutoSave
+		case 3:
+			s.Quiet = !s.Quiet
 		}
 		if err := a.be.SetSettings(s); err != nil {
 			d.err = err.Error()

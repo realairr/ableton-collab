@@ -168,7 +168,12 @@ func TestSettingsToggles(t *testing.T) {
 	if !be.settings.AutoSave || !a.settings.AutoSave {
 		t.Fatal("auto-save not switched on")
 	}
-	must(t, a, "Auto-save in Live: ON")
+	must(t, a, "Auto-save in Live: ON", "Notifications: ON")
+	a = press(t, a, "down", "enter")
+	if !be.settings.Quiet {
+		t.Fatal("notifications not switched off")
+	}
+	must(t, a, "Notifications: OFF")
 }
 
 // Live ma inny set: wyrazny komunikat i przycisk Open in Live.

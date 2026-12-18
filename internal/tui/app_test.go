@@ -75,21 +75,22 @@ func (f *fakeNet) drop(id string) {
 // fakeBackend: prawdziwy store, bez Syncthinga. Join "dostarcza" sesje hosta
 // dopiero na wywolanie deliver() - jak Syncthing po akceptacji.
 type fakeBackend struct {
-	t        *testing.T
-	me       store.Device
-	net      *fakeNet
-	host     *store.Project // sesja, do ktorej sie dolacza
-	joined   string
-	existing bool
-	renamed  string
-	last     string
-	sessions []SessionRef
-	live     LiveSync
-	settings Settings
-	saves    int
-	opened   string
-	template string
-	notes    []string // powiadomienia systemowe
+	t         *testing.T
+	me        store.Device
+	net       *fakeNet
+	host      *store.Project // sesja, do ktorej sie dolacza
+	joined    string
+	existing  bool
+	renamed   string
+	last      string
+	sessions  []SessionRef
+	live      LiveSync
+	settings  Settings
+	saves     int
+	opened    string
+	template  string
+	notes     []string // powiadomienia systemowe
+	notifyErr error
 }
 
 func (b *fakeBackend) Live(p *store.Project) LiveSync { return b.live }
@@ -98,7 +99,12 @@ func (b *fakeBackend) SetSettings(s Settings) error   { b.settings = s; return n
 func (b *fakeBackend) SaveInLive() (bool, error)      { b.saves++; return true, nil }
 func (b *fakeBackend) OpenInLive(path string) error   { b.opened = path; return nil }
 func (b *fakeBackend) DefaultSet() string             { return b.template }
-func (b *fakeBackend) Notify(title, body string)      { b.notes = append(b.notes, body) }
+func (b *fakeBackend) Notify(title, body string, failed func(error)) {
+	b.notes = append(b.notes, body)
+	if b.notifyErr != nil {
+		failed(b.notifyErr)
+	}
+}
 
 func (b *fakeBackend) DeviceID() string { return idGuest }
 func (b *fakeBackend) Rename(n string) error {
@@ -750,5 +756,28 @@ func TestNotifyMerge(t *testing.T) {
 	a.ses.handle(&a, actionMsg{sid: a.sid, pull: &store.PullResult{FastForwarded: []store.Device{{Name: "Basia"}}}})
 	if len(be.notes) != 1 {
 		t.Fatalf("fast-forward notified: %q", be.notes)
+	}
+}
+
+// Blad powiadomien: jeden wpis w logu na sesje, nie przy kazdym zdarzeniu.
+func TestNotifyErrorLoggedOnce(t *testing.T) {
+	me := store.NewDevice("Ja")
+	dir := sessionDir(t, tinySet())
+	store.Init(dir, "beat Project/beat.als", me)
+	be := &fakeBackend{t: t, me: me, net: &fakeNet{}, notifyErr: errors.New("notifications need notify-send (libnotify)")}
+	a := newApp(t, be, Options{Last: dir})
+	now := a.ses.opened.Add(time.Second)
+	for range 3 {
+		a.ses.handle(&a, eventsMsg{sid: a.sid, evs: []syncthing.Event{{Time: now, Kind: "connected", Who: "Basia"}}})
+		a = tickApp(t, a)
+	}
+	n := 0
+	for _, l := range a.ses.log {
+		if strings.Contains(l.text, "Notifications don't work: notifications need notify-send") {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Fatalf("error logged %d times", n)
 	}
 }

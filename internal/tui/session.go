@@ -39,6 +39,9 @@ type session struct {
 	ticks    int
 	opened   time.Time         // zdarzenia Syncthinga sprzed otwarcia to historia - bez powiadomien
 	notify   func(text string) // powiadomienie systemowe (nil - brak)
+	// bledy powiadomien z tla; do logu tylko pierwszy w sesji
+	notifyErr    chan error
+	notifyLogged bool
 
 	// praca na zywo
 	live      LiveSync
@@ -64,7 +67,7 @@ type logLine struct {
 }
 
 func newSession(p *store.Project, net Network, now func() time.Time) *session {
-	return &session{p: p, net: net, now: now, opened: now(), tree: newTree(p.Dir), reqSeen: map[string]bool{}}
+	return &session{p: p, net: net, now: now, opened: now(), notifyErr: make(chan error, 1), tree: newTree(p.Dir), reqSeen: map[string]bool{}}
 }
 
 func sessionName(p *store.Project) string { return filepath.Base(p.Dir) }
@@ -209,6 +212,14 @@ func (s *session) handle(a *App, msg sessionMsg) (tea.Model, tea.Cmd) {
 		}
 		s.noticeRequests()
 		s.clampPeer()
+		select {
+		case err := <-s.notifyErr:
+			if !s.notifyLogged {
+				s.notifyLogged = true
+				s.logf(lWarn, "Notifications don't work: %s", err.Error())
+			}
+		default:
+		}
 		if len(m.reload) > 0 && len(s.reload) == 0 {
 			s.alert(lWarn, "Reload the set to get %d change(s) that can't come in live (e.g. %s)", len(m.reload), shortChange(m.reload[0].String()))
 		}

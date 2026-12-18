@@ -347,7 +347,13 @@ func browseFrom() string {
 // DefaultSet: szablon nowego seta (File > New w Live).
 func (b *backend) DefaultSet() string { return live.DefaultSet() }
 
-func (b *backend) Notify(title, body string) { go notify.Send(title, body) }
+func (b *backend) Notify(title, body string, failed func(error)) {
+	go func() {
+		if err := notify.Send(title, body); err != nil {
+			failed(err)
+		}
+	}()
+}
 
 // OpenInLive otwiera set w Live (skojarzenie .als w systemie; na Linuksie
 // launcher Live'a pod Wine z ableton-linux albo xdg-open).

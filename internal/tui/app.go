@@ -42,8 +42,8 @@ type Backend interface {
 	OpenInLive(path string) error
 	// DefaultSet: szablon nowego seta Live'a ("" - nie znaleziono).
 	DefaultSet() string
-	// Notify: powiadomienie systemowe z dzwiekiem (w tle, bledy pomijane).
-	Notify(title, body string)
+	// Notify: powiadomienie systemowe z dzwiekiem, w tle; blad trafia do failed.
+	Notify(title, body string, failed func(error))
 }
 
 // NewSetName: set zakladany w nowym folderze sesji - w Live'ie widac po
@@ -283,10 +283,15 @@ func (a *App) startSession(p *store.Project, net Network) tea.Cmd {
 		a.ses.live.Close()
 	}
 	a.ses = newSession(p, net, a.now)
-	be, title := a.be, "abcollab · "+sessionName(p)
+	be, title, errs := a.be, "abcollab · "+sessionName(p), a.ses.notifyErr
 	a.ses.notify = func(text string) {
 		if !be.Settings().Quiet {
-			be.Notify(title, text)
+			be.Notify(title, text, func(err error) {
+				select { // wystarczy pierwszy blad, reszta przepada
+				case errs <- err:
+				default:
+				}
+			})
 		}
 	}
 	a.ses.tree.expandTo(p.Meta.Set)

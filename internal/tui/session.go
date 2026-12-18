@@ -334,6 +334,11 @@ func shortChange(s string) string {
 }
 
 func (s *session) logEvent(e syncthing.Event) {
+	// Syncthing oddaje tez zdarzenia sprzed otwarcia sesji - te tylko do logu
+	say := s.logf
+	if e.Time.After(s.opened) {
+		say = s.alert
+	}
 	switch e.Kind {
 	case "received":
 		s.logf(lFile, "↓ %s received", e.File)
@@ -344,9 +349,9 @@ func (s *session) logEvent(e syncthing.Event) {
 	case "error":
 		s.logf(lErr, "%s failed to sync", e.File)
 	case "connected":
-		s.logf(lOK, "%s connected", e.Who)
+		say(lOK, "%s connected", e.Who)
 	case "disconnected":
-		s.logf(lInfo, "%s disconnected", e.Who)
+		say(lInfo, "%s disconnected", e.Who)
 	}
 }
 

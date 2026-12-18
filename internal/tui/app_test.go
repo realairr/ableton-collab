@@ -710,3 +710,28 @@ func TestHostExistingNeedsSet(t *testing.T) {
 		t.Fatal("hosted a folder without a set")
 	}
 }
+
+// Polaczenia: powiadomienie tylko o nowych zdarzeniach, nie o historii Syncthinga.
+func TestNotifyConnections(t *testing.T) {
+	me := store.NewDevice("Ja")
+	dir := sessionDir(t, tinySet())
+	store.Init(dir, "beat Project/beat.als", me)
+	be := &fakeBackend{t: t, me: me, net: &fakeNet{}}
+	a := newApp(t, be, Options{Last: dir})
+	old, now := a.ses.opened.Add(-time.Minute), a.ses.opened.Add(time.Second)
+	a.ses.handle(&a, eventsMsg{sid: a.sid, evs: []syncthing.Event{
+		{Time: old, Kind: "connected", Who: "Stary"},
+		{Time: now, Kind: "connected", Who: "Basia"},
+		{Time: now, Kind: "disconnected", Who: "Basia"},
+		{Time: now, Kind: "received", File: "a.wav"},
+	}})
+	if want := []string{"Basia connected", "Basia disconnected"}; strings.Join(be.notes, "|") != strings.Join(want, "|") {
+		t.Fatalf("notifications %q", be.notes)
+	}
+	must(t, a, "Stary connected")
+	be.settings.Quiet = true
+	a.ses.handle(&a, eventsMsg{sid: a.sid, evs: []syncthing.Event{{Time: now, Kind: "connected", Who: "Basia"}}})
+	if len(be.notes) != 2 {
+		t.Fatalf("quiet still notifies: %q", be.notes)
+	}
+}

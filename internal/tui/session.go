@@ -210,7 +210,7 @@ func (s *session) handle(a *App, msg sessionMsg) (tea.Model, tea.Cmd) {
 		s.noticeRequests()
 		s.clampPeer()
 		if len(m.reload) > 0 && len(s.reload) == 0 {
-			s.logf(lWarn, "Reload the set to get %d change(s) that can't come in live (e.g. %s)", len(m.reload), shortChange(m.reload[0].String()))
+			s.alert(lWarn, "Reload the set to get %d change(s) that can't come in live (e.g. %s)", len(m.reload), shortChange(m.reload[0].String()))
 		}
 		s.reload = m.reload
 		if m.pair != "" && m.pair != s.caught && s.liveOn() {
@@ -260,6 +260,14 @@ func (s *session) handle(a *App, msg sessionMsg) (tea.Model, tea.Cmd) {
 			s.log = append(s.log, l)
 		}
 		s.logOff = 0
+		if r := m.pull; r != nil && s.notify != nil {
+			if n := len(r.Merged); n > 0 {
+				s.notify(fmt.Sprintf("Merged your changes with others' (version %s)", r.Merged[n-1].Short()))
+			}
+			if len(r.Conflicts) > 0 {
+				s.notify(fmt.Sprintf("%d conflict(s) with %s - choose what to keep", len(r.Conflicts), r.ConflictWith.Name))
+			}
+		}
 		if m.err != nil {
 			s.logf(lErr, "%s", m.err.Error())
 			a.say(lErr, m.err.Error())

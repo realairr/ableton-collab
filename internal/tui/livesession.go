@@ -53,6 +53,9 @@ func (s *session) onLive(a *App, n live.Note) {
 		s.logf(lWarn, "%s", n.Text)
 	case "conflict":
 		s.liveQueue = append(s.liveQueue, n)
+		if s.notify != nil {
+			s.notify(fmt.Sprintf("Live conflict with %s - choose which version stays", n.From))
+		}
 	case "resolved":
 		if d, ok := a.dlg.(*liveConflictDialog); ok && d.n.Key == n.Key {
 			a.dlg = nil

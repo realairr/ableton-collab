@@ -735,3 +735,20 @@ func TestNotifyConnections(t *testing.T) {
 		t.Fatalf("quiet still notifies: %q", be.notes)
 	}
 }
+
+func TestNotifyMerge(t *testing.T) {
+	me := store.NewDevice("Ja")
+	dir := sessionDir(t, tinySet())
+	store.Init(dir, "beat Project/beat.als", me)
+	be := &fakeBackend{t: t, me: me, net: &fakeNet{}}
+	a := newApp(t, be, Options{Last: dir})
+	a.ses.handle(&a, actionMsg{sid: a.sid, pull: &store.PullResult{Live: true,
+		Merged: []*store.Version{{ID: "aaaaaaaaaaaaaaaa"}, {ID: "0123456789abcdef"}}}})
+	if len(be.notes) != 1 || be.notes[0] != "Merged your changes with others' (version 0123456789)" {
+		t.Fatalf("notifications %q", be.notes)
+	}
+	a.ses.handle(&a, actionMsg{sid: a.sid, pull: &store.PullResult{FastForwarded: []store.Device{{Name: "Basia"}}}})
+	if len(be.notes) != 1 {
+		t.Fatalf("fast-forward notified: %q", be.notes)
+	}
+}

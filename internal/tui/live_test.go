@@ -77,9 +77,12 @@ func TestLiveStatusAndLog(t *testing.T) {
 }
 
 func TestLiveConflictDialog(t *testing.T) {
-	a, _, ls, _ := liveApp(t, Settings{})
+	a, be, ls, _ := liveApp(t, Settings{})
 	a = liveNote(t, a, live.Note{Kind: "conflict", Key: "clip/0/s0", Label: `Hats slot 1 clip "hh"`,
 		Mine: clipObj(60, 62), Theirs: clipObj(60, 67), From: "Kolega"})
+	if len(be.notes) != 1 || be.notes[0] != "Live conflict with Kolega - choose which version stays" {
+		t.Fatalf("notifications %q", be.notes)
+	}
 	dump(t, a)
 	must(t, a, "Live conflict with Kolega", "YOURS", "KOLEGA'S", "Keep mine", "Keep Kolega's", "C3")
 	a = press(t, a, "down", "enter")
